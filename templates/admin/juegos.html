@@ -1,0 +1,43 @@
+{% extends 'base.html' %}
+{% block title %}Juegos - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-light"><i class="bi bi-joystick" style="color:#a78bfa;"></i> Juegos</h2>
+    <a href="{{ url_for('admin.crear_juego') }}" class="btn btn-primary"><i class="bi bi-plus-circle"></i> Nuevo juego</a>
+</div>
+<div class="card">
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Nombre</th><th>Descripción</th><th>Participantes</th><th>Máx.</th><th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for j in juegos %}
+                <tr>
+                    <td>{{ j.nombre }}</td>
+                    <td class="text-muted">{{ j.descripcion or '—' }}</td>
+                    <td>{{ j.num_participantes }}</td>
+                    <td>{{ j.max_participantes }}</td>
+                    <td>
+                        <a href="{{ url_for('torneo.ranking', jid=j.id) }}" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-bar-chart"></i>
+                        </a>
+                        <a href="{{ url_for('admin.editar_juego', jid=j.id) }}" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <form method="POST" action="{{ url_for('admin.eliminar_juego', jid=j.id) }}" class="d-inline"
+                              onsubmit="return confirm('¿Eliminar juego {{ j.nombre }}?')">
+                            <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="5" class="text-center text-muted py-4">No hay juegos creados.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

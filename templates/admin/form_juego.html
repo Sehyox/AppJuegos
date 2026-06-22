@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}{{ 'Editar' if juego else 'Crear' }} Juego - Admin{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+    <div class="col-md-5">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="text-light mb-0">{{ 'Editar' if juego else 'Nuevo' }} Juego</h5>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" value="{{ juego.nombre if juego else '' }}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Descripción</label>
+                        <textarea name="descripcion" class="form-control" rows="3">{{ juego.descripcion if juego else '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Máx. participantes</label>
+                        <input type="number" name="max_participantes" class="form-control" value="{{ juego.max_participantes if juego else 16 }}" min="2" required>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle"></i> Guardar</button>
+                        <a href="{{ url_for('admin.juegos') }}" class="btn btn-outline-light">Cancelar</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

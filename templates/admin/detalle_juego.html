@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+{% block title %}{{ juego.nombre }} - Gestión{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-light"><i class="bi bi-joystick" style="color:#a78bfa;"></i> {{ juego.nombre }}</h2>
+    <a href="{{ url_for('admin.gestion_torneo') }}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h6 class="text-light mb-0">Participantes — edita puntuaciones o elimina jugadores</h6>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Jugador</th>
+                    <th>Nivel</th>
+                    <th>Puntuación</th>
+                    <th>Estado</th>
+                    <th>Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in participantes %}
+                <tr {% if p.eliminado %}style="opacity:0.5;"{% endif %}>
+                    <td>
+                        {% if p.posicion == 1 and not p.eliminado %}🥇
+                        {% elif p.posicion == 2 and not p.eliminado %}🥈
+                        {% elif p.posicion == 3 and not p.eliminado %}🥉
+                        {% else %}{{ p.posicion }}{% endif %}
+                    </td>
+                    <td class="text-light">{{ p.usuario.nombre }}</td>
+                    <td><span class="badge bg-secondary">{{ p.nivel }}</span></td>
+                    <td>
+                        <!-- Formulario inline de puntuación -->
+                        <form method="POST" action="{{ url_for('admin.actualizar_puntuacion', pid=p.id) }}" class="d-flex gap-2" style="min-width:140px;">
+                            <input type="number" name="puntuacion" value="{{ p.puntuacion }}"
+                                   class="form-control form-control-sm" style="width:80px;" min="0">
+                            <button type="submit" class="btn btn-sm btn-primary">
+                                <i class="bi bi-check"></i>
+                            </button>
+                        </form>
+                    </td>
+                    <td>
+                        {% if p.eliminado %}
+                        <span class="badge bg-danger">Eliminado</span>
+                        {% else %}
+                        <span class="badge bg-success">Activo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <form method="POST" action="{{ url_for('admin.toggle_eliminado', pid=p.id) }}" class="d-inline">
+                            {% if p.eliminado %}
+                            <button type="submit" class="btn btn-sm btn-outline-success" title="Reactivar">
+                                <i class="bi bi-arrow-counterclockwise"></i>
+                            </button>
+                            {% else %}
+                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                    onclick="return confirm('¿Eliminar a {{ p.usuario.nombre }} del torneo?')" title="Eliminar">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                            {% endif %}
+                        </form>
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="text-center text-muted py-4">No hay participantes inscritos.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+{% block title %}Mi Perfil - TorneoApp{% endblock %}
+{% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-light"><i class="bi bi-person-circle me-2" style="color:#a78bfa;"></i>Mi Perfil</h2>
+    <a href="{{ url_for('torneo.editar_perfil') }}" class="btn btn-primary btn-sm">
+        <i class="bi bi-pencil"></i> Editar perfil
+    </a>
+</div>
+
+<!-- Info usuario + stats -->
+<div class="row g-4 mb-4">
+    <div class="col-md-4">
+        <div class="card text-center p-4 h-100">
+            <i class="bi bi-person-circle mb-3" style="font-size:4rem; color:#a78bfa;"></i>
+            <h4 class="text-light">{{ current_user.nombre }}</h4>
+            <p style="color:#a0a0b8;">{{ current_user.email }}</p>
+            <span class="badge" style="background:#4c1d95;">Participante</span>
+        </div>
+    </div>
+    <div class="col-md-8">
+        <div class="row g-3 h-100">
+            <div class="col-6">
+                <div class="card text-center p-3 h-100">
+                    <i class="bi bi-joystick mb-2" style="font-size:2rem; color:#a78bfa;"></i>
+                    <h3 class="text-light">{{ participaciones | length }}</h3>
+                    <p style="color:#a0a0b8;" class="mb-0">Juegos inscritos</p>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card text-center p-3 h-100">
+                    <i class="bi bi-star-fill mb-2" style="font-size:2rem; color:#fbbf24;"></i>
+                    <h3 class="text-light">{{ puntuacion_total }}</h3>
+                    <p style="color:#a0a0b8;" class="mb-0">Puntuación total</p>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card text-center p-3 h-100">
+                    <i class="bi bi-trophy-fill mb-2" style="font-size:2rem; color:#fbbf24;"></i>
+                    <h3 class="text-light">
+                        {% if mejor_posicion %}#{{ mejor_posicion }}{% else %}—{% endif %}
+                    </h3>
+                    <p style="color:#a0a0b8;" class="mb-0">Mejor posición</p>
+                </div>
+            </div>
+            <div class="col-6">
+                <div class="card text-center p-3 h-100">
+                    <i class="bi bi-check-circle-fill mb-2" style="font-size:2rem; color:#10b981;"></i>
+                    <h3 class="text-light">
+                        {{ participaciones | selectattr('eliminado', 'equalto', False) | list | length }}
+                    </h3>
+                    <p style="color:#a0a0b8;" class="mb-0">Juegos activos</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Gráfica puntuaciones -->
+{% if participaciones %}
+<div class="row g-4 mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="text-light mb-0"><i class="bi bi-graph-up"></i> Mis puntuaciones por juego</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaPerfil" height="80"
+                    data-labels='{{ labels | tojson | safe }}'
+                    data-valores='{{ datos | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabla de participaciones -->
+<div class="card">
+    <div class="card-header">
+        <h6 class="text-light mb-0"><i class="bi bi-list-ul"></i> Mis inscripciones</h6>
+    </div>
+    <div class="card-body p-0">
+        <table class="table mb-0">
+            <thead>
+                <tr>
+                    <th>Juego</th>
+                    <th>Nivel</th>
+                    <th>Puntuación</th>
+                    <th>Posición</th>
+                    <th>Estado</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in participaciones %}
+                <tr>
+                    <td class="text-light">{{ p.juego.nombre }}</td>
+                    <td><span class="badge bg-secondary">{{ p.nivel }}</span></td>
+                    <td><strong style="color:#a78bfa;">{{ p.puntuacion }}</strong></td>
+                    <td style="color:#a0a0b8;">
+                        {% if p.posicion %}#{{ p.posicion }}{% else %}—{% endif %}
+                    </td>
+                    <td>
+                        {% if p.eliminado %}
+                        <span class="badge bg-danger">Eliminado</span>
+                        {% else %}
+                        <span class="badge bg-success">Activo</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <a href="{{ url_for('torneo.ranking', jid=p.juego_id) }}" class="btn btn-sm btn-outline-light">
+                            <i class="bi bi-bar-chart"></i>
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% else %}
+<div class="text-center mt-4">
+    <i class="bi bi-controller" style="font-size:3rem; color:#4c1d95;"></i>
+    <h5 class="mt-3" style="color:#a0a0b8;">Aún no estás inscrito en ningún juego.</h5>
+    <a href="{{ url_for('torneo.index') }}" class="btn btn-primary mt-2">Ver juegos disponibles</a>
+</div>
+{% endif %}
+
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const canvas = document.getElementById('graficaPerfil');
+    if (!canvas) return;
+    const labels = JSON.parse(canvas.dataset.labels);
+    const valores = JSON.parse(canvas.dataset.valores);
+
+    new Chart(canvas, {
+        type: 'bar',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: 'Puntuación',
+                data: valores,
+                backgroundColor: 'rgba(124,58,237,0.7)',
+                borderColor: '#a78bfa',
+                borderWidth: 1,
+                borderRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: { legend: { display: false } },
+            scales: {
+                x: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' } },
+                y: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' }, beginAtZero: true }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

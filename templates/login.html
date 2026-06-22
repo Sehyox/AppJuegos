@@ -1,0 +1,33 @@
+{% extends 'base.html' %}
+{% block title %}Login - TorneoApp{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-4">
+        <div class="card shadow">
+            <div class="card-header text-center py-3">
+                <h4 class="text-light mb-0"><i class="bi bi-controller"></i> TorneoApp</h4>
+                <small class="text-muted">Inicia sesión para continuar</small>
+            </div>
+            <div class="card-body p-4">
+                <!-- Login POST directo al controlador -->
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Entrar</button>
+                </form>
+                <hr style="border-color:#2d2d4e;">
+                <div class="text-center">
+                    <!-- Corregido el cierre de etiquetas aquí -->
+                    <span class="text-muted">¿No tienes cuenta? <a href="{{ url_for('auth.registro') }}" style="color:#a78bfa;">Regístrate</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

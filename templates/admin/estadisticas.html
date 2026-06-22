@@ -1,0 +1,145 @@
+{% extends 'base.html' %}
+{% block title %}Estadísticas - Admin{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-light"><i class="bi bi-graph-up" style="color:#a78bfa;"></i> Estadísticas del Torneo</h2>
+    <a href="{{ url_for('admin.gestion_torneo') }}" class="btn btn-outline-light btn-sm">
+        <i class="bi bi-arrow-left"></i> Volver
+    </a>
+</div>
+
+<div class="row g-4">
+    <!-- Top jugadores -->
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="text-light mb-0"><i class="bi bi-trophy"></i> Top jugadores por puntuación total</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaTop" height="100"
+                    data-labels='{{ labels_top | tojson | safe }}'
+                    data-valores='{{ datos_top | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Participantes por juego -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="text-light mb-0"><i class="bi bi-bar-chart-fill"></i> Participantes por juego</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaJuegos" height="220"
+                    data-labels='{{ labels_juegos | tojson | safe }}'
+                    data-valores='{{ datos_participantes | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+
+    <!-- Distribución por nivel -->
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h6 class="text-light mb-0"><i class="bi bi-pie-chart-fill"></i> Distribución por nivel</h6>
+            </div>
+            <div class="card-body">
+                <canvas id="graficaNiveles" height="220"
+                    data-valores='{{ datos_niveles | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+(function() {
+    "use strict";
+
+    document.addEventListener('DOMContentLoaded', function() {
+        Chart.defaults.color = '#e0e0e0';
+
+        // Top jugadores
+        const canvasTop = document.getElementById('graficaTop');
+        if (canvasTop) {
+            new Chart(canvasTop, {
+                type: 'bar',
+                data: {
+                    labels: JSON.parse(canvasTop.dataset.labels),
+                    datasets: [{
+                        label: 'Puntuación total',
+                        data: JSON.parse(canvasTop.dataset.valores),
+                        backgroundColor: 'rgba(124, 58, 237, 0.7)',
+                        borderColor: '#a78bfa',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    indexAxis: 'y',
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' }, beginAtZero: true },
+                        y: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' } }
+                    }
+                }
+            });
+        }
+
+        // Participantes por juego
+        const canvasJuegos = document.getElementById('graficaJuegos');
+        if (canvasJuegos) {
+            new Chart(canvasJuegos, {
+                type: 'bar',
+                data: {
+                    labels: JSON.parse(canvasJuegos.dataset.labels),
+                    datasets: [{
+                        label: 'Participantes',
+                        data: JSON.parse(canvasJuegos.dataset.valores),
+                        backgroundColor: 'rgba(30, 64, 175, 0.7)',
+                        borderColor: '#60a5fa',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' } },
+                        y: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // Distribución por nivel (doughnut)
+        const canvasNiveles = document.getElementById('graficaNiveles');
+        if (canvasNiveles) {
+            new Chart(canvasNiveles, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Amateur', 'Normal', 'Expert'],
+                    datasets: [{
+                        data: JSON.parse(canvasNiveles.dataset.valores),
+                        backgroundColor: ['#065f46', '#1e40af', '#7c2d12'],
+                        borderColor: '#1a1a2e',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { labels: { color: '#e0e0e0' } } }
+                }
+            });
+        }
+    });
+})();
+</script>
+{% endblock %}

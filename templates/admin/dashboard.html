@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard Admin - TorneoApp{% endblock %}
+
+{% block content %}
+<h2 class="text-light mb-4"><i class="bi bi-shield-fill me-2" style="color:#a78bfa;"></i>Panel de Administración</h2>
+
+<!-- Tarjetas resumen -->
+<div class="row g-4 mb-5">
+    <div class="col-md-4">
+        <div class="card text-center h-100 p-4">
+            <i class="bi bi-people-fill mb-2" style="font-size:2.5rem; color:#a78bfa;"></i>
+            <h2 class="text-light">{{ total_usuarios }}</h2>
+            <p class="text-muted mb-3">Usuarios registrados</p>
+            <a href="{{ url_for('admin.usuarios') }}" class="btn btn-primary btn-sm">Gestionar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100 p-4">
+            <i class="bi bi-joystick mb-2" style="font-size:2.5rem; color:#a78bfa;"></i>
+            <h2 class="text-light">{{ total_juegos }}</h2>
+            <p class="text-muted mb-3">Juegos creados</p>
+            <a href="{{ url_for('admin.juegos') }}" class="btn btn-primary btn-sm">Gestionar</a>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center h-100 p-4">
+            <i class="bi bi-trophy-fill mb-2" style="font-size:2.5rem; color:#a78bfa;"></i>
+            <h2 class="text-light">{{ total_participaciones }}</h2>
+            <p class="text-muted mb-3">Inscripciones totales</p>
+            <a href="{{ url_for('admin.gestion_torneo') }}" class="btn btn-primary btn-sm">Gestionar torneo</a>
+        </div>
+    </div>
+</div>
+
+<!-- Contenedores de Gráficas con datos inyectados de forma segura -->
+<div class="row g-4">
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="text-light m-0">Participantes por juego</h6></div>
+            <div class="card-body">
+                <canvas id="graficaJuegos" 
+                    data-labels='{{ labels_juegos | tojson | safe }}'
+                    data-valores='{{ datos_participantes | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-6">
+        <div class="card h-100">
+            <div class="card-header"><h6 class="text-light m-0">Distribución por nivel</h6></div>
+            <div class="card-body">
+                <canvas id="graficaNiveles" 
+                    data-valores='{{ datos_niveles | tojson | safe }}'>
+                </canvas>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+(function() {
+    "use strict";
+
+    document.addEventListener('DOMContentLoaded', function() {
+        // Configuración Global
+        Chart.defaults.color = '#e0e0e0';
+
+        // --- Gráfica de Barras ---
+        const canvasJuegos = document.getElementById('graficaJuegos');
+        if (canvasJuegos) {
+            const labels = JSON.parse(canvasJuegos.dataset.labels);
+            const valores = JSON.parse(canvasJuegos.dataset.valores);
+
+            new Chart(canvasJuegos, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Participantes',
+                        data: valores,
+                        backgroundColor: 'rgba(124, 58, 237, 0.7)',
+                        borderColor: '#a78bfa',
+                        borderWidth: 1,
+                        borderRadius: 6
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: { legend: { display: false } },
+                    scales: {
+                        x: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' } },
+                        y: { ticks: { color: '#c4b5fd' }, grid: { color: '#2d2d4e' }, beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        // --- Gráfica de Dona ---
+        const canvasNiveles = document.getElementById('graficaNiveles');
+        if (canvasNiveles) {
+            const valoresNiveles = JSON.parse(canvasNiveles.dataset.valores);
+
+            new Chart(canvasNiveles, {
+                type: 'doughnut',
+                data: {
+                    labels: ['Amateur', 'Normal', 'Expert'],
+                    datasets: [{
+                        data: valoresNiveles,
+                        backgroundColor: ['#10b981', '#3b82f6', '#f59e0b'],
+                        borderColor: '#1a1a2e',
+                        borderWidth: 3
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    plugins: {
+                        legend: { position: 'bottom', labels: { color: '#e0e0e0' } }
+                    }
+                }
+            });
+        }
+    });
+})();
+</script>
+{% endblock %}

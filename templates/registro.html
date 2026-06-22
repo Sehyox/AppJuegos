@@ -1,0 +1,39 @@
+{% extends 'base.html' %}
+{% block title %}Registro - TorneoApp{% endblock %}
+{% block content %}
+<div class="row justify-content-center mt-5">
+    <div class="col-md-5">
+        <div class="card shadow">
+            <div class="card-header text-center py-3">
+                <h4 class="text-light mb-0"><i class="bi bi-person-plus"></i> Crear cuenta</h4>
+            </div>
+            <div class="card-body p-4">
+                <form method="POST">
+                    <div class="mb-3">
+                        <label class="form-label">Nombre</label>
+                        <input type="text" name="nombre" class="form-control" required autofocus>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Email</label>
+                        <input type="email" name="email" class="form-control" required>
+                    </div>
+                    <!-- Validar minlength=6 también en el backend por seguridad -->
+                    <div class="mb-3">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="password" class="form-control" required minlength="6">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Confirmar contraseña</label>
+                        <input type="password" name="confirmar" class="form-control" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"><i class="bi bi-check-circle"></i> Registrarse</button>
+                </form>
+                <hr style="border-color:#2d2d4e;">
+                <div class="text-center">
+                    <small class="text-muted">¿Ya tienes cuenta? <a href="{{ url_for('auth.login') }}" style="color:#a78bfa;">Inicia sesión</a></small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

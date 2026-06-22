@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+{% block title %}Juegos - TorneoApp{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="text-light"><i class="bi bi-trophy-fill" style="color:#a78bfa;"></i> Juegos del Torneo</h2>
+</div>
+{% if juegos %}
+<div class="row g-4">
+    {% for juego in juegos %}
+    <div class="col-md-4">
+        <div class="card h-100">
+            <div class="card-header">
+                <h5 class="text-light mb-0"><i class="bi bi-joystick"></i> {{ juego.nombre }}</h5>
+            </div>
+            <div class="card-body">
+                <p class="text-muted">{{ juego.descripcion or 'Sin descripción.' }}</p>
+                <p class="mb-1">
+                    <i class="bi bi-people-fill" style="color:#a78bfa;"></i>
+                    <strong>{{ juego.num_participantes }}</strong> / {{ juego.max_participantes }} participantes
+                </p>
+                <!-- Comprobar estado de la inscripción del usuario -->
+                {% if juego.id in mis_juegos_ids %}
+                    <span class="badge bg-success mt-2"><i class="bi bi-check-circle"></i> Ya inscrito</span>
+                    <a href="{{ url_for('torneo.ranking', jid=juego.id) }}" class="btn btn-sm btn-outline-light mt-2 ms-2">
+                        <i class="bi bi-bar-chart"></i> Ver ranking
+                    </a>
+                {% elif juego.num_participantes >= juego.max_participantes %}
+                    <span class="badge bg-danger mt-2">Completo</span>
+                {% else %}
+                    <!-- Formulario de inscripción por POST -->
+                    <form method="POST" action="{{ url_for('torneo.inscribirse', jid=juego.id) }}" class="mt-3">
+                        <div class="mb-2">
+                            <select name="nivel" class="form-select form-select-sm">
+                                <option value="amateur">Amateur</option>
+                                <option value="normal">Normal</option>
+                                <option value="expert">Expert</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="bi bi-plus-circle"></i> Inscribirse
+                        </button>
+                    </form>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<!-- Estado vacío si el admin no ha creado nada -->
+<div class="text-center mt-5">
+    <i class="bi bi-controller" style="font-size:4rem; color:#4c1d95;"></i>
+    <h4 class="text-muted mt-3">No hay juegos disponibles aún.</h4>
+</div>
+{% endif %}
+{% endblock %}
